@@ -1,5 +1,7 @@
 # Understanding why Go/Rust >> Python/Nodejs for CPU-bound tasks!
 
+![CPU Parallelism Comparison Banner](./blog_banner.png)
+
 ## The Setup
 
 Picture this: you've got a CPU-intensive task—computing the sum of squares for 50 million numbers. You fire up Python with 4 threads, expecting to see your 4-core machine flex its muscles. But something's wrong. Your CPU usage hovers around 25%, and the program takes just as long (or longer) than if you'd used a single thread.
@@ -32,7 +34,7 @@ The lesson? Know your workload. For I/O-bound tasks, Python threads work great. 
 
 ## Try It Yourself
 
-This repo contains minimal examples in all three languages. Run `./run_benchmarks.sh` and watch the GIL's impact in real-time. Sometimes, seeing is believing.
+You can find minimal examples in all three languages in [this repo](https://github.com/saru2020/cpu_bound_task_poc). Run `./run_benchmarks.sh` and watch the GIL's impact in real-time—sometimes, seeing is believing.
 
 ```
 =========================================

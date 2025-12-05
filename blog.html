@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Understanding why Go/Rust >> Python/Nodejs for CPU-bound tasks!</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: transparent;
+            font-size: 16px;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-size: 2em;
+            word-wrap: break-word;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+            word-wrap: break-word;
+        }
+        strong {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        ul {
+            margin-bottom: 15px;
+            padding-left: 25px;
+        }
+        li {
+            margin-bottom: 8px;
+            word-wrap: break-word;
+        }
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #e74c3c;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+        pre {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.4;
+            -webkit-overflow-scrolling: touch;
+        }
+        pre code {
+            background-color: transparent;
+            color: inherit;
+            padding: 0;
+            white-space: pre;
+            word-wrap: normal;
+        }
+        .emoji {
+            font-size: 1.2em;
+        }
+        
+        /* Responsive Design */
+        @media screen and (max-width: 768px) {
+            body {
+                font-size: 15px;
+            }
+            h1 {
+                font-size: 1.75em;
+            }
+            h2 {
+                font-size: 1.35em;
+                margin-top: 25px;
+            }
+            p {
+                text-align: left;
+            }
+            pre {
+                padding: 15px;
+                font-size: 0.85em;
+            }
+            ul {
+                padding-left: 20px;
+            }
+        }
+        
+        @media screen and (max-width: 480px) {
+            body {
+                font-size: 14px;
+            }
+            h1 {
+                font-size: 1.5em;
+                border-bottom-width: 2px;
+            }
+            h2 {
+                font-size: 1.25em;
+                margin-top: 20px;
+            }
+            pre {
+                padding: 12px;
+                font-size: 0.8em;
+            }
+            code {
+                font-size: 0.85em;
+            }
+            ul {
+                padding-left: 18px;
+            }
+        }
+        
+        @media screen and (max-width: 320px) {
+            body {
+                font-size: 13px;
+            }
+            h1 {
+                font-size: 1.35em;
+            }
+            h2 {
+                font-size: 1.15em;
+            }
+            pre {
+                padding: 10px;
+                font-size: 0.75em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <img src="./blog_banner.png" alt="CPU Parallelism Comparison Banner" style="width: 100%; height: auto;">
+    
+    <h2>The Setup</h2>
+    <p>Picture this: you've got a CPU-intensive task—computing the sum of squares for 50 million numbers. You fire up Python with 4 threads, expecting to see your 4-core machine flex its muscles. But something's wrong. Your CPU usage hovers around 25%, and the program takes just as long (or longer) than if you'd used a single thread.</p>
+    
+    <p>What's happening? You've just met Python's Global Interpreter Lock (GIL), and it's not playing nice with your parallel dreams.</p>
+
+    <h2>The Experiment</h2>
+    <p>To understand this phenomenon, I built a simple benchmark: compute <code>sum(i*i for i in range(N))</code> across multiple workers. This is pure CPU-bound work—no I/O, no waiting, just raw computation. The same task, implemented in three languages, tells a revealing story.</p>
+    
+    <p><strong>Python (threads)</strong>: The GIL prevents multiple threads from executing Python bytecode simultaneously. Even with 4 threads, your program will mostly use 1 CPU core. You may even see <strong>no speedup</strong> or a slight slowdown because of thread switching overhead. It's like having four workers, but only one can work at a time—and they're constantly fighting over the same tool.</p>
+    
+    <p><strong>Go (goroutines)</strong>: Goroutines are scheduled on OS threads by the Go runtime. The work can run simultaneously on multiple CPU cores. Expect near-linear speedup (e.g., ~4× on 4 cores). Here, all four workers can actually work in parallel.</p>
+    
+    <p><strong>Rust (threads)</strong>: Rust spawns OS threads directly (no GIL). Expect near-linear speedup similar to Go. Raw power, no compromises.</p>
+
+    <h2>The Results</h2>
+    <p>On a 4-core machine, the numbers tell the story:</p>
+    <ul>
+        <li><strong>Python (4 threads)</strong>: ~7.3376s — struggling with the GIL</li>
+        <li><strong>Go (4 goroutines) / Rust (4 threads)</strong>: ~0.278s / ~0.330s — smooth parallel execution</li>
+    </ul>
+    
+    <p>The absolute numbers depend on your CPU, but the <strong>trend</strong> is rock-solid: Python won't parallelize pure CPU-bound work with threads; Go and Rust will.</p>
+
+    <h2>The Takeaway</h2>
+    <p>This isn't about Python being "bad"—it's about choosing the right tool for the job. Python's GIL exists for good reasons (simplified memory management, thread safety), but it comes with a cost for CPU-bound parallelism. When you need true parallel execution, Go's goroutines and Rust's native threads deliver the performance you expect.</p>
+    
+    <p>The lesson? Know your workload. For I/O-bound tasks, Python threads work great. For CPU-bound tasks, you might want to reach for Go or Rust—or use Python's <code>multiprocessing</code> module, which sidesteps the GIL entirely.</p>
+
+    <h2>Try It Yourself</h2>
+    <p>
+        This <a href="https://github.com/saru2020/cpu_bound_task_poc" target="_blank">repo</a> contains minimal examples in all three languages. Run <code>./run_benchmarks.sh</code> and watch the GIL's impact in real-time. Sometimes, seeing is believing.
+    </p>
+    
+    <pre><code>=========================================
+BENCHMARK RESULTS COMPARISON
+=========================================
+Python: 7.376 seconds
+Go:     0.278 seconds
+Rust:   0.330 seconds
+
+🏆 WINNER: Go (0.278s)
+=========================================</code></pre>
+</body>
+</html>
+
