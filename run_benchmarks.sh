@@ -2,6 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT"
 PY=python3
 
 N=50000000   # 50 million iterations per worker (adjust if it's too slow/fast for your CPU)
