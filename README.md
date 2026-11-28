@@ -4,8 +4,12 @@ This minimal repo compares a simple CPU-bound task (sum of squares) across:
 - Go (goroutines — real parallelism on multiple cores)
 - Rust (threads — real parallelism on multiple cores)
 
+**Documentation**
+- [Project analysis](docs/PROJECT_ANALYSIS.md): what the benchmark measures, its current state and main risks. Detailed version: [PROJECT_ANALYSIS_DETAILED.md](docs/PROJECT_ANALYSIS_DETAILED.md).
+- [Improvement plan](docs/IMPROVEMENT_PLAN.md): prioritised fixes and the pull requests that address them. Detailed version: [IMPROVEMENT_PLAN_DETAILED.md](docs/IMPROVEMENT_PLAN_DETAILED.md).
+
 **What you'll find**
-- `python/cpu_thread.py` : Python threaded CPU task (GIL-bound).
+- `python/python_cpu_thread.py` : Python threaded CPU task (GIL-bound).
 - `go/main.go`          : Go version using goroutines.
 - `rust/main.rs`        : Rust version using threads.
 - `run_benchmarks.sh`   : Simple script to compile (Go/Rust) and run each program with timing.
