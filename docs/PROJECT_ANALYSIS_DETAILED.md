@@ -14,7 +14,7 @@ The repository backs a blog post, kept here as `blog.md` and as a standalone pag
 
 `run_benchmarks.sh` runs the Python version, builds and runs the Go and Rust versions when `go` and `rustc` are on `PATH`, times each with the shell's `time` and prints a comparison and a winner.
 
-Status: two commits on 2025-12-06 (`f1ca219` code, `5dc2986` blog material), nothing since. The repository is public with no issues, no pull requests, no licence, no CI and no deployment. It runs as documented, but the Go and Rust times it reports do not measure the task (see [Risks and known issues](#risks-and-known-issues)).
+Status: two commits on 2025-12-06 (`f1ca219` code, `5dc2986` blog material), nothing since. The repository is public with no issues, no pull requests from others, no licence, no CI and no deployment. It runs as documented, but the Go and Rust times it reports do not measure the task (see [Risks and known issues](#risks-and-known-issues)).
 
 ## Tech stack
 
@@ -150,7 +150,7 @@ The blog's figures (Python 7.376 s, Go 0.278 s, Rust 0.330 s, a gap of 22 to 27 
 | R11 | Low | No licence | repository metadata |
 | R12 | Low | The README names a file that does not exist | `README.md` line 8 |
 
-There are no open issues or pull requests.
+There are no open issues and no pull requests from others.
 
 ## Strengths
 
