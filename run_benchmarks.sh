@@ -3,6 +3,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
+# Read and print times with "." as the decimal separator in every locale.
+export LC_ALL=C
 PY=python3
 
 N=50000000   # 50 million iterations per worker (adjust if it's too slow/fast for your CPU)
