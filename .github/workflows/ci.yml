@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go/go.mod
+          cache: false
+
+      # Fails if a toolchain is missing, which run_benchmarks.sh would otherwise skip quietly.
+      - name: Toolchain versions
+        run: |
+          python3 --version
+          go version
+          rustc --version
+
+      - name: Vet the Go example
+        working-directory: go
+        run: go vet ./...
+
+      - name: Build and run the benchmarks
+        run: ./run_benchmarks.sh
