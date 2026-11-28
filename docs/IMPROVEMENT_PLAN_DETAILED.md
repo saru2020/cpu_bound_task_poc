@@ -8,13 +8,13 @@ There is no P0 item: no security problem was found. The priorities run from P1 (
 
 | ID | Priority | Item | Status |
 |---|---|---|---|
-| IMP-01 | P1 | Make the Go and Rust programs do the work they time | Addressed in PR-PLACEHOLDER(fix/benchmark-measurement) |
-| IMP-02 | P1 | Keep first-launch cost out of the timings | Addressed in PR-PLACEHOLDER(fix/benchmark-measurement) |
+| IMP-01 | P1 | Make the Go and Rust programs do the work they time | Addressed in [#3](https://github.com/saru2020/cpu_bound_task_poc/pull/3) |
+| IMP-02 | P1 | Keep first-launch cost out of the timings | Addressed in [#3](https://github.com/saru2020/cpu_bound_task_poc/pull/3) |
 | IMP-03 | P1 | Correct the results published in the post | Proposed |
-| IMP-04 | P2 | Run the script from any folder | Addressed in PR-PLACEHOLDER(fix/script-portability) |
-| IMP-05 | P2 | Read times the same way in every locale | Addressed in PR-PLACEHOLDER(fix/script-portability) |
-| IMP-06 | P2 | Stop tracking the compiled binaries | Addressed in PR-PLACEHOLDER(chore/untrack-binaries) |
-| IMP-07 | P2 | Build and run the benchmarks in CI | Addressed in PR-PLACEHOLDER(ci/add-checks) |
+| IMP-04 | P2 | Run the script from any folder | Addressed in [#4](https://github.com/saru2020/cpu_bound_task_poc/pull/4) |
+| IMP-05 | P2 | Read times the same way in every locale | Addressed in [#4](https://github.com/saru2020/cpu_bound_task_poc/pull/4) |
+| IMP-06 | P2 | Stop tracking the compiled binaries | Addressed in [#2](https://github.com/saru2020/cpu_bound_task_poc/pull/2) |
+| IMP-07 | P2 | Build and run the benchmarks in CI | Addressed in [#1](https://github.com/saru2020/cpu_bound_task_poc/pull/1) |
 | IMP-08 | P2 | Show the output of a program that fails | Proposed |
 | IMP-09 | P2 | Show scaling, and allow another Python build | Proposed |
 | IMP-10 | P3 | Check in CI that the three programs agree | Proposed |
@@ -34,7 +34,7 @@ There is no P0 item: no security problem was found. The priorities run from P1 (
 - Effort: S. Risk: low; `black_box` keeps the Rust loop scalar, like the Go loop.
 - Dependencies: none.
 - Acceptance criteria: with four workers of 50 million, all three print 328960700901149440, the closed-form value; the Go worker contains a multiply instruction when built with Go 1.21.13 and 1.27.4; the Go and Rust times grow about tenfold from 50 to 500 million iterations (measured: 13.9 to 139.6 ms and 18.8 to 182.9 ms).
-- Status: Addressed in PR-PLACEHOLDER(fix/benchmark-measurement).
+- Status: Addressed in [#3](https://github.com/saru2020/cpu_bound_task_poc/pull/3).
 
 ### IMP-02, P1: Keep first-launch cost out of the timings
 
@@ -44,7 +44,7 @@ There is no P0 item: no security problem was found. The priorities run from P1 (
 - Effort: S. Risk: low; two very short extra runs.
 - Dependencies: none; it ships with IMP-01.
 - Acceptance criteria: with IMP-01, the script reports Go and Rust within a few hundredths of a second of the programs' own wall time (measured: 0.030 s and 0.038 s against 14.1 ms and 19.0 ms).
-- Status: Addressed in PR-PLACEHOLDER(fix/benchmark-measurement).
+- Status: Addressed in [#3](https://github.com/saru2020/cpu_bound_task_poc/pull/3).
 
 ### IMP-04, P2: Run the script from any folder
 
@@ -54,7 +54,7 @@ There is no P0 item: no security problem was found. The priorities run from P1 (
 - Effort: S. Risk: low.
 - Dependencies: none.
 - Acceptance criteria: run from `/tmp`, the script prints every result and exits 0; `shellcheck run_benchmarks.sh` exits 0.
-- Status: Addressed in PR-PLACEHOLDER(fix/script-portability).
+- Status: Addressed in [#4](https://github.com/saru2020/cpu_bound_task_poc/pull/4).
 
 ### IMP-05, P2: Read times the same way in every locale
 
@@ -64,7 +64,7 @@ There is no P0 item: no security problem was found. The priorities run from P1 (
 - Effort: S. Risk: low; the programs print ASCII only.
 - Dependencies: none.
 - Acceptance criteria: under bash 3.2 with `LC_ALL=de_DE.UTF-8` and under bash 5.3 with `LANG=de_DE.UTF-8`, the comparison shows the times from the `real` lines, with a decimal point.
-- Status: Addressed in PR-PLACEHOLDER(fix/script-portability).
+- Status: Addressed in [#4](https://github.com/saru2020/cpu_bound_task_poc/pull/4).
 
 ### IMP-11, P3: Validate arguments the same way in all three programs
 
@@ -112,7 +112,7 @@ No dependencies need upgrading; there are none. Python and Rust versions are not
 - Effort: S. Risk: low; shared runners make the timings noisy, so CI checks that the programs build and run, not how fast.
 - Dependencies: none.
 - Acceptance criteria: actionlint reports nothing; the steps pass in an Ubuntu 24.04 linux/amd64 container with Python 3.12.3, Go 1.21.13 and Rust 1.100.0, on the branch and with all four branches merged; the workflow passes on its pull request.
-- Status: Addressed in PR-PLACEHOLDER(ci/add-checks).
+- Status: Addressed in [#1](https://github.com/saru2020/cpu_bound_task_poc/pull/1).
 
 ### IMP-10, P3: Check in CI that the three programs agree
 
@@ -139,7 +139,7 @@ No security item. There are no dependencies, `gitleaks` found no secrets in the 
 - Effort: S. Risk: low; the files stay in the history, and running them by hand now needs Go or Rust installed.
 - Dependencies: none.
 - Acceptance criteria: without `go` or `rustc` the script runs Python only and exits 0; with both, `git status --ignored` after a run lists only the two ignored binaries.
-- Status: Addressed in PR-PLACEHOLDER(chore/untrack-binaries).
+- Status: Addressed in [#2](https://github.com/saru2020/cpu_bound_task_poc/pull/2).
 
 ### IMP-08, P2: Show the output of a program that fails
 
