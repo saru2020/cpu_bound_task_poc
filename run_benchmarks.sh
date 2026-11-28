@@ -35,6 +35,8 @@ if command -v go >/dev/null 2>&1; then
     echo
     echo "Building Go..."
     (cd go && go build -o cpu_go)
+    # Untimed first run: on macOS the first launch of a freshly built binary can take up to a second.
+    ./go/cpu_go 1 1 >/dev/null
     echo
     GO_OUTPUT=$( { time ./go/cpu_go $N $WORKERS 2>&1; } 2>&1 )
     echo "$GO_OUTPUT"
@@ -48,6 +50,7 @@ if command -v rustc >/dev/null 2>&1; then
     echo
     echo "Building Rust..."
     (cd rust && rustc main.rs -O -o ../rust/cpu_rust)
+    ./rust/cpu_rust 1 1 >/dev/null
     echo
     RUST_OUTPUT=$( { time ./rust/cpu_rust $N $WORKERS 2>&1; } 2>&1 )
     echo "$RUST_OUTPUT"
