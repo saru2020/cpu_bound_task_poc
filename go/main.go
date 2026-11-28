@@ -8,15 +8,16 @@ import (
     "runtime"
     "strconv"
     "sync"
+    "sync/atomic"
     "time"
 )
 
-func cpuTask(n int) {
+func cpuTask(n int) int {
     s := 0
     for i := 0; i < n; i++ {
         s += i * i
     }
-    _ = s
+    return s
 }
 
 func main() {
@@ -30,15 +31,18 @@ func main() {
     runtime.GOMAXPROCS(workers) // let Go use up to `workers` OS threads
 
     var wg sync.WaitGroup
+    // Using every result stops the compiler from dropping the loop body as dead code.
+    var checksum atomic.Uint64
     start := time.Now()
     for i := 0; i < workers; i++ {
         wg.Add(1)
         go func() {
-            cpuTask(n)
+            checksum.Add(uint64(cpuTask(n)))
             wg.Done()
         }()
     }
     wg.Wait()
     duration := time.Since(start)
     fmt.Printf("Completed %d workers, each %d iterations. Wall time: %s\n", workers, n, duration)
+    fmt.Printf("Checksum (sum of results mod 2^64): %d\n", checksum.Load())
 }

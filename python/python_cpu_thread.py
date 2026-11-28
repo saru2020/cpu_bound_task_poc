@@ -12,8 +12,8 @@ def cpu_task(n):
         s += i * i
     return s
 
-def worker(n):
-    cpu_task(n)
+def worker(n, results):
+    results.append(cpu_task(n))
 
 def main():
     if len(sys.argv) < 3:
@@ -23,9 +23,10 @@ def main():
     workers = int(sys.argv[2])
 
     threads = []
+    results = []
     start = time.time()
     for _ in range(workers):
-        t = threading.Thread(target=worker, args=(n,))
+        t = threading.Thread(target=worker, args=(n, results))
         t.start()
         threads.append(t)
 
@@ -34,6 +35,7 @@ def main():
     end = time.time()
 
     print(f"Completed {workers} workers, each {n} iterations. Wall time: {end - start:.3f}s")
+    print(f"Checksum (sum of results mod 2^64): {sum(results) % 2**64}")
 
 if __name__ == '__main__':
     main()
